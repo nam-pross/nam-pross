@@ -13,12 +13,12 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Sample data. GitHub stats. Commits 374, PRs 24, Issues 11, Stars 53, Repos 12"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Sample data. Repository languages. Python 46%, TypeScript 23%, PHP 16%, JavaScript 8%, CSS 5%, HTML 2%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="GitHub stats. Commits 19, PRs 0, Issues 0, Stars 0, Repos 1"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Repository languages. JavaScript 100%"></picture>
 </p>
 
 <p align="left">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Sample data. Contribution calendar. 712 total contributions. Current streak 7 days. Longest streak 25 days."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contribution calendar. 410 total contributions. Current streak 1 days. Longest streak 31 days."></picture>
 </p>
 
 <p align="left">
