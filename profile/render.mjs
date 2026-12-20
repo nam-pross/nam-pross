@@ -109,22 +109,43 @@ function explorationMap(theme, sky) {
     const x = 40 + (index + 0.5) * span;
     const scale = Math.min(1, span / 300);
     const coordinates = points.map(([dx, y]) => [x + dx * scale, y]);
-    const glow = `<ellipse cx="${x}" cy="148" rx="${143 * scale}" ry="85" fill="url(#map-light)"/>`;
+    const phase = (-index * 1.7).toFixed(2);
+    const glow = `<ellipse class="map-nebula" style="--phase:${phase}s" cx="${x}" cy="148" rx="${143 * scale}" ry="85" fill="url(#map-light)"/>`;
     const delay = index * 0.42;
-    const branches = paths.map((nodes, pathIndex) => thread(nodes.map(node => coordinates[node]), color, 0.51,
-      ` pathLength="1" stroke-dasharray="1"${motion('trace', 0.4 + delay + pathIndex * 0.2)}`));
+    const branches = paths.map((nodes, pathIndex) => {
+      const route = nodes.map(node => coordinates[node]);
+      const trace = thread(route, color, 0.54, ` pathLength="1" stroke-dasharray="1"${motion('trace', 0.4 + delay + pathIndex * 0.2)}`);
+      const tail = thread(route, color, 0.58, ' pathLength="1" class="map-trail"');
+      const head = thread(route, '#FFFFFF', 0.95, ' pathLength="1" class="map-travel-head"');
+      return thread(route, color, 0.23) + trace + group(tail + head,
+        ` class="map-travel" style="--phase:${(-index * 1.26 - pathIndex * 0.92).toFixed(2)}s"`);
+    });
+    const [coreX, coreY] = coordinates[core];
+    const flare = group(`<circle cx="${coreX}" cy="${coreY}" r="32" fill="url(#map-flare-light)"/>` +
+      `<path d="M${coreX - 22} ${coreY}h44M${coreX} ${coreY - 21}v42" fill="none" stroke="${color}" stroke-opacity=".65" stroke-width=".7"/>`,
+      ` class="map-flare" style="--phase:${phase}s"`);
     const lights = coordinates.map(([px, py], point) => group(
       star(px, py, point === core ? 3.6 : 2, point === core ? theme.text : color, point === core || point % 3 === 0),
       ` class="map-glint" style="--period:${(3.2 + (point % 5) * 0.56).toFixed(2)}s;--phase:${(-(index * 0.67 + point * 0.28)).toFixed(2)}s"`));
     const caption = frame.text(focus.name, x, 261, { size: fit(focus.name, 27, span - 32), anchor: 'middle', weight: 700 }) +
       wrap(focus.detail, 18, span - 38).map((line, lineIndex) => frame.text(line, x, 301 + lineIndex * 24,
         { size: 18, color: theme.secondary, anchor: 'middle' })).join('');
-    return glow + branches.join('') + lights.map((light, i) => group(light, motion('pop', delay + i * 0.08))).join('') + caption;
+    return glow + branches.join('') + flare + lights.map((light, i) => group(light, motion('pop', delay + i * 0.08))).join('') + caption;
   });
-  const defs = '<radialGradient id="map-light"><stop stop-color="#7734C9" stop-opacity=".27"/><stop offset="1" stop-color="#301B80" stop-opacity="0"/></radialGradient>';
+  const defs = `<radialGradient id="map-light"><stop stop-color="#7734C9" stop-opacity=".44"/><stop offset="1" stop-color="#301B80" stop-opacity="0"/></radialGradient>
+<radialGradient id="map-flare-light"><stop stop-color="#FFFFFF" stop-opacity=".85"/><stop offset=".32" stop-color="#D386FF" stop-opacity=".47"/><stop offset="1" stop-color="#7734C9" stop-opacity="0"/></radialGradient>`;
   const css = `
 .map-glint{animation:map-twinkle var(--period) ease-in-out var(--phase) infinite;opacity:.82;transform-box:fill-box;transform-origin:center}
-@keyframes map-twinkle{0%,100%{opacity:.35;transform:scale(.8)}36%{opacity:.6;transform:scale(1)}56%{opacity:1;transform:scale(1.24)}71%{opacity:.67;transform:scale(1)}}`;
+.map-nebula{opacity:.61;animation:map-breathe 10.5s ease-in-out var(--phase) infinite}
+.map-flare{opacity:.16;animation:map-flash 5.8s ease-in-out var(--phase) infinite;transform-box:fill-box;transform-origin:center}
+.map-travel{opacity:0;animation:map-pass 5.8s linear var(--phase) infinite}
+.map-trail{stroke-width:5;stroke-dasharray:.12 .88}
+.map-travel-head{stroke-width:2.3;stroke-dasharray:.038 .962;stroke-dashoffset:-.072;animation:map-pass-head 5.8s linear var(--phase) infinite}
+@keyframes map-twinkle{0%,100%{opacity:.32;transform:scale(.78)}36%{opacity:.61;transform:scale(1)}54%{opacity:1;transform:scale(1.38)}71%{opacity:.67;transform:scale(1)}}
+@keyframes map-breathe{0%,100%{opacity:.46}46%{opacity:.92}}
+@keyframes map-flash{0%,18%,100%{opacity:.13;transform:scale(.78)}39%{opacity:.91;transform:scale(1.2)}49%{opacity:.52;transform:scale(.98)}69%{opacity:.2;transform:scale(.84)}}
+@keyframes map-pass{0%,9%{opacity:0;stroke-dashoffset:0}19%,56%{opacity:1}69%,100%{opacity:0;stroke-dashoffset:-1}}
+@keyframes map-pass-head{0%,9%{stroke-dashoffset:-.072}69%,100%{stroke-dashoffset:-1.072}}`;
   return frame.finish(frame.heading('Exploration map') + clusters.join('\n'), defs, css);
 }
 
