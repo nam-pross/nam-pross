@@ -1,14 +1,10 @@
 {
   "username": "nam-pross",
-  "name": "NAM",
+  "name": "Nguyen Van Nam",
   "role": "Full Stack & AI Developer",
   "location": "Vietnam",
   "branch": "main",
   "galaxy": "galaxy-reference.png",
-  "avatar": {
-    "file": "avatar.jpg",
-    "crop": { "left": 151, "top": 49, "width": 166, "height": 166 }
-  },
   "about": [
     { "message": "feat: building STYLIO, an AI-powered virtual try-on platform", "date": null },
     { "message": "research: exploring generative AI, computer vision and deep learning", "date": null },
@@ -33,6 +29,11 @@
     { "name": "Vercel", "icon": "Vercel" },
     { "name": "Visual Studio Code", "icon": "Visualstudiocode" }
   ],
+  "exploration": [
+    { "name": "Computer Vision", "detail": "Generative AI & virtual try-on" },
+    { "name": "Legal AI", "detail": "Legal search & cited answers" },
+    { "name": "Chess Analysis", "detail": "Stockfish analysis & game replay" }
+  ],
   "projects": [
     {
       "name": "STYLIO",
@@ -49,18 +50,18 @@
       "tags": ["NLP", "Deep Learning", "Fact Verification"]
     },
     {
-      "name": "TuyenSinh10",
+      "name": "LawNews",
       "url": null,
-      "description": "A web-based admissions management system for grade 10 enrollment.",
-      "language": "PHP",
-      "tags": ["Laravel", "MySQL", "Education"]
+      "description": "A Vietnamese legal information platform for searching laws, asking questions, and finding lawyers.",
+      "language": "C#",
+      "tags": ["ASP.NET Core", "RAG", "Legal Search"]
     },
     {
-      "name": "WMS-Vuot-Qua",
+      "name": "BitGambit",
       "url": null,
-      "description": "A warehouse management system for inventory tracking, warehouse operations and product management.",
-      "language": "PHP",
-      "tags": ["Warehouse Management", "MySQL", "Inventory"]
+      "description": "A chess analysis app for reviewing Chess.com games with Stockfish evaluations and move insights.",
+      "language": "TypeScript",
+      "tags": ["React", "Stockfish", "Chess Analysis"]
     }
   ],
   "links": [

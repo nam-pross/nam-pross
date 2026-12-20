@@ -24,25 +24,6 @@ export function calendarStreaks(days) {
   return { longest, current };
 }
 
-export function languageShares(languages) {
-  const sorted = languages.filter(item => item.bytes > 0)
-    .sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name, 'en'));
-  if (sorted.length > 7) {
-    const remaining = sorted.splice(6);
-    sorted.push({ name: 'Other', bytes: remaining.reduce((sum, item) => sum + item.bytes, 0) });
-  }
-  const total = sorted.reduce((sum, item) => sum + item.bytes, 0);
-  const shares = sorted.map((item, index) => {
-    const share = item.bytes / total * 100;
-    const percent = Math.floor(share);
-    return { name: item.name, percent, remainder: share - percent, index };
-  });
-  const leftover = 100 - shares.reduce((sum, share) => sum + share.percent, 0);
-  [...shares].sort((a, b) => b.remainder - a.remainder || a.index - b.index)
-    .slice(0, leftover).forEach(share => share.percent++);
-  return shares;
-}
-
 export function sampleActivity() {
   const start = dayIndex('2025-01-01');
   const days = Array.from({ length: 365 }, (_, index) => {
@@ -54,12 +35,6 @@ export function sampleActivity() {
   });
   return {
     sample: true,
-    stats: { commits: 374, pullRequests: 24, issues: 11, stars: 53, repos: 12, followers: 17 },
-    languages: [
-      { name: 'Python', bytes: 4600 }, { name: 'TypeScript', bytes: 2300 },
-      { name: 'PHP', bytes: 1600 }, { name: 'JavaScript', bytes: 800 },
-      { name: 'CSS', bytes: 500 }, { name: 'HTML', bytes: 200 },
-    ],
     calendar: { total: days.reduce((sum, day) => sum + day.count, 0), days },
   };
 }

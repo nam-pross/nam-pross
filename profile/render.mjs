@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
-import { calendarStreaks, dayIndex, languageShares, sampleActivity } from './activity.mjs';
+import { calendarStreaks, dayIndex, sampleActivity } from './activity.mjs';
 import { galaxy } from './galaxy.mjs';
 import { hero } from './hero.mjs';
 import { box, card, escape, fit, group, icon, measure, motion, square, star, thread, wrap } from './svg.mjs';
@@ -14,7 +14,6 @@ const cached = await readFile(new URL('data/github.json', here), 'utf8')
     return null;
   });
 const activity = cached?.username === config.username ? cached : sampleActivity();
-const stats = [['Commits', 'commits'], ['PRs', 'pullRequests'], ['Issues', 'issues'], ['Stars', 'stars'], ['Repos', 'repos']];
 const format = new Intl.NumberFormat('en-US');
 const fullDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const monthName = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
@@ -32,9 +31,8 @@ const themes = {
   light: { ...theme, card: '#080829', borderOpacity: 0.36 },
   dark: { ...theme, borderOpacity: 0.23 },
 };
-const languageColors = ['#829BFF', '#B78AF8', '#E096DF', '#6E74DD', '#8EBCDF', '#CBC0FA', '#82629F'];
 const heights = { header: 420, stack: 81 + Math.ceil(config.stack.length / 8) * 152 - 16 + 33,
-  data: 366, streak: 340, projects: 80, link: 80, footer: 88 };
+  exploration: 366, streak: 340, projects: 80, link: 80, footer: 88 };
 
 function layoutLog() {
   const head = `(HEAD -> ${config.branch})`;
@@ -95,55 +93,39 @@ function stack(theme, sky) {
   return frame.finish(frame.heading('Stack') + tiles.join('\n'));
 }
 
-function statsCard(theme, sky) {
-  const { border, squares, secondary } = theme;
-  const frame = card(widths.pair, heights.data, theme, 'GitHub stats', 13.2, sky);
-  const peak = Math.max(1, ...stats.map(([, key]) => activity.stats[key]));
-  const towers = stats.map(([label, key], index) => {
-    const n = activity.stats[key];
-    const blocks = n === 0 ? 0 : Math.max(1, Math.round(8 * Math.log1p(n) / Math.log1p(peak)));
-    const x = 84 + index * 115.5;
-    const base = 277;
-    const tower = Array.from({ length: 8 }, (_, block) => {
-      if (block >= blocks && block < blocks + 2) return '';
-      const y = base - (block + 1) * 21;
-      const fill = squares[block < 2 ? 2 : block < 5 ? 3 : 4];
-      const d = index * 0.09 + block * 0.075;
-      return Array.from({ length: 3 }, (_, column) => {
-        const left = x - 29.5 + column * 21;
-        return square(left, y, 17, squares[0], 2, ` fill-opacity=".66" stroke="${border}" stroke-opacity=".09"`) +
-          (block < blocks ? square(left, y, 17, fill, 2, motion('drop', d + column * 0.024)) : '');
-      }).join('');
-    }).join('\n');
-    const value = format.format(n);
-    return tower + group(frame.text(value, x, base - 21 * blocks - 10,
-      { size: fit(value, 27, 103), weight: 700, anchor: 'middle' }), motion('drop', 0.33 + index * 0.09 + blocks * 0.075)) +
-      frame.text(label, x, 310, { size: 22, anchor: 'middle' });
+function explorationMap(theme, sky) {
+  const frame = card(widths.full, heights.exploration, theme, 'Exploration map', 13.8, sky);
+  const constellations = [
+    { color: '#A6B7FF', points: [[-118, 136], [-65, 105], [0, 136], [65, 105], [118, 136], [65, 176], [0, 198], [-65, 176]],
+      paths: [[0, 1, 2, 3, 4, 5, 6, 7, 0], [7, 2, 5]], core: 2 },
+    { color: '#E1A6FF', points: [[-111, 171], [-64, 112], [0, 136], [58, 93], [114, 137], [53, 194], [-36, 197]],
+      paths: [[0, 1, 2, 3, 4, 2, 5, 6, 0], [6, 2]], core: 2 },
+    { color: '#90CEFF', points: [[-100, 184], [-79, 134], [-28, 119], [24, 89], [52, 124], [88, 159], [35, 180], [-10, 158], [75, 195]],
+      paths: [[0, 1, 2, 3, 4, 5, 6, 7, 2], [6, 8]], core: 4 },
+  ];
+  const span = 1200 / config.exploration.length;
+  const clusters = config.exploration.map((focus, index) => {
+    const { color, points, paths, core } = constellations[index % constellations.length];
+    const x = 40 + (index + 0.5) * span;
+    const scale = Math.min(1, span / 300);
+    const coordinates = points.map(([dx, y]) => [x + dx * scale, y]);
+    const glow = `<ellipse cx="${x}" cy="148" rx="${143 * scale}" ry="85" fill="url(#map-light)"/>`;
+    const delay = index * 0.42;
+    const branches = paths.map((nodes, pathIndex) => thread(nodes.map(node => coordinates[node]), color, 0.51,
+      ` pathLength="1" stroke-dasharray="1"${motion('trace', 0.4 + delay + pathIndex * 0.2)}`));
+    const lights = coordinates.map(([px, py], point) => group(
+      star(px, py, point === core ? 3.6 : 2, point === core ? theme.text : color, point === core || point % 3 === 0),
+      ` class="map-glint" style="--period:${(3.2 + (point % 5) * 0.56).toFixed(2)}s;--phase:${(-(index * 0.67 + point * 0.28)).toFixed(2)}s"`));
+    const caption = frame.text(focus.name, x, 261, { size: fit(focus.name, 27, span - 32), anchor: 'middle', weight: 700 }) +
+      wrap(focus.detail, 18, span - 38).map((line, lineIndex) => frame.text(line, x, 301 + lineIndex * 24,
+        { size: 18, color: theme.secondary, anchor: 'middle' })).join('');
+    return glow + branches.join('') + lights.map((light, i) => group(light, motion('pop', delay + i * 0.08))).join('') + caption;
   });
-  const note = 'Commits, PRs & issues · past year';
-  return frame.finish(frame.heading('GitHub stats') + (activity.sample ? frame.sample() : '') + towers.join('\n') +
-    thread([[34, 325], [596, 325]], border, 0.19) + frame.text(note, 34, 350, { size: 16, color: secondary }));
-}
-
-function languagesCard(theme, sky, shares) {
-  const { squares, secondary } = theme;
-  const frame = card(widths.pair, heights.data, theme, 'Repository languages', 13.5, sky);
-  const distribution = shares.flatMap(({ percent }, index) => Array(percent).fill(languageColors[index]));
-  const matrix = Array.from({ length: 100 }, (_, index) => {
-    const x = 35 + index % 10 * 23.3;
-    const y = 82 + Math.floor(index / 10) * 23.3;
-    return square(x, y, 19.5, squares[0], 3) + (distribution[index]
-      ? square(x, y, 19.5, distribution[index], 3, motion('pop', index * 0.012)) : '');
-  });
-  const legend = shares.map(({ name, percent }, index) => {
-    const y = 104 + index * 34;
-    return group(star(305, y - 7, 3.1, languageColors[index]) +
-      frame.text(name, 327, y, { size: fit(name, 20, 190) }) +
-      frame.text(`${percent}%`, 595, y, { size: 20, color: secondary, anchor: 'end' }), motion('reveal', index * 0.13));
-  });
-  if (!legend.length) legend.push(frame.text('No language data', 299, 104, { size: 20, color: secondary }));
-  return frame.finish(frame.heading('Languages') + (activity.sample ? frame.sample() : '') +
-    matrix.join('\n') + legend.join('\n') + frame.text('1 square = 1%', 35, 344, { size: 16, color: secondary }));
+  const defs = '<radialGradient id="map-light"><stop stop-color="#7734C9" stop-opacity=".27"/><stop offset="1" stop-color="#301B80" stop-opacity="0"/></radialGradient>';
+  const css = `
+.map-glint{animation:map-twinkle var(--period) ease-in-out var(--phase) infinite;opacity:.82;transform-box:fill-box;transform-origin:center}
+@keyframes map-twinkle{0%,100%{opacity:.35;transform:scale(.8)}36%{opacity:.6;transform:scale(1)}56%{opacity:1;transform:scale(1.24)}71%{opacity:.67;transform:scale(1)}}`;
+  return frame.finish(frame.heading('Exploration map') + clusters.join('\n'), defs, css);
 }
 
 function dateRange(days) {
@@ -152,6 +134,10 @@ function dateRange(days) {
   const last = new Date(days.at(-1).date);
   if (days.length === 1) return fullDate.format(first);
   return fullDate.formatRange(first, last);
+}
+
+function streakDuration(days) {
+  return `${days.length} ${days.length === 1 ? 'day' : 'days'}`;
 }
 
 function streak(theme, sky, days, runs) {
@@ -188,8 +174,8 @@ function streak(theme, sky, days, runs) {
     frame.text('Longest streak', 277, 277, { size: 15, color: secondary });
   const metrics = [
     { label: 'Total contributions', value: format.format(activity.calendar.total), dates: days.length ? dateRange(days) : 'Past year' },
-    { label: 'Current streak', value: `${runs.current.length} ${runs.current.length === 1 ? 'day' : 'days'}`, dates: dateRange(runs.current) },
-    { label: 'Longest streak', value: `${runs.longest.length} ${runs.longest.length === 1 ? 'day' : 'days'}`, dates: dateRange(runs.longest) },
+    { label: 'Current streak', value: streakDuration(runs.current), dates: dateRange(runs.current) },
+    { label: 'Longest streak', value: streakDuration(runs.longest), dates: dateRange(runs.longest) },
   ].map(({ label, value, dates }, index) => {
     const y = 94 + 82 * index;
     return frame.text(label, 932, y, { size: 16, color: secondary }) +
@@ -247,7 +233,7 @@ function projectCard(theme, sky, layout, height, url) {
   const { project, lines, languageY, tags } = layout;
   const { card: background, border, secondary } = theme;
   const frame = card(widths.pair, height, theme, project.name, 13.1, sky);
-  const dot = languageColors[project.language === 'PHP' ? 1 : 0];
+  const dot = project.language === 'PHP' ? '#B78AF8' : '#829BFF';
   const heading = frame.heading(project.name, url ? 477 : 527) +
     (url ? icon('External', 566, 28, 27, border) : '');
   const description = lines.map((line, i) => frame.text(line, 34, 99 + 28 * i, { size: 20, color: secondary })).join('');
@@ -284,7 +270,6 @@ function footer(theme, sky) {
 
 const days = [...activity.calendar.days].sort((a, b) => a.date.localeCompare(b.date));
 const runs = calendarStreaks(days);
-const shares = languageShares(activity.languages);
 const sampled = activity.sample ? 'Sample data. ' : '';
 const log = layoutLog();
 const descriptions = config.projects.map(project => wrap(project.description, 20, 558));
@@ -309,12 +294,8 @@ const rows = [
   [item('about', 'full', log.height, `About. ${config.about.map(({ message, date }) => `${message}${date ? ` (${date})` : ''}`).join('. ')}`,
     (theme, sky) => about(theme, sky, log))],
   [item('stack', 'full', heights.stack, `Stack. ${config.stack.map(tool => tool.name).join(', ')}`, stack)],
-  [
-    item('stats', 'pair', heights.data, `${sampled}GitHub stats. ${stats.map(([label, key]) => `${label} ${format.format(activity.stats[key])}`).join(', ')}`, statsCard),
-    item('languages', 'pair', heights.data, `${sampled}Repository languages. ${shares.map(({ name, percent }) => `${name} ${percent}%`).join(', ') || 'No language data'}`,
-      (theme, sky) => languagesCard(theme, sky, shares)),
-  ],
-  [item('streak', 'full', heights.streak, `${sampled}Contribution calendar. ${activity.calendar.total} total contributions. Current streak ${runs.current.length} days. Longest streak ${runs.longest.length} days.`,
+  [item('exploration', 'full', heights.exploration, `Exploration map. ${config.exploration.map(({ name, detail }) => `${name}: ${detail}`).join('. ')}`, explorationMap)],
+  [item('streak', 'full', heights.streak, `${sampled}Contribution calendar. ${activity.calendar.total} total contributions. Current streak ${streakDuration(runs.current)}. Longest streak ${streakDuration(runs.longest)}.`,
     (theme, sky) => streak(theme, sky, days, runs))],
   [item('projects', 'full', heights.projects, 'Selected projects', projectHeading)],
   ...pairs(projects.map((layout, index) => {
