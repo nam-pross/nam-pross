@@ -34,6 +34,18 @@ export const box = (x, y, width, height, fill, radius = 0, attributes = '') =>
 export const square = (x, y, size, fill, radius = 2, attributes = '') =>
   box(x, y, size, size, fill, radius, attributes);
 
+export const thread = (points, color, opacity = 0.45, attributes = '') =>
+  `<polyline points="${points.map(([x, y]) => `${number(x)},${number(y)}`).join(' ')}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"${attributes}/>`;
+
+export function star(x, y, radius, color, burst = false) {
+  const r = number(radius);
+  const halo = `<circle cx="${x}" cy="${y}" r="${number(r * 2.4)}" fill="${color}" opacity=".12"/>`;
+  if (!burst) return halo + `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+  const rays = [[0, -3], [1, -1], [3, 0], [1, 1], [0, 3], [-1, 1], [-3, 0], [-1, -1]];
+  const points = rays.map(([dx, dy]) => `${number(x + dx * r)},${number(y + dy * r)}`).join(' ');
+  return halo + `<polygon points="${points}" fill="${color}"/>`;
+}
+
 const fallbackIcons = {
   Visualstudiocode: 'M16 3 22 6v12l-6 3-9-8-4 3-2-2 4-4-4-4 2-2 4 3 9-4Zm0 4-6 3 6 6V7Z',
   Linkedin: 'M3 9v12M3 4v1m6 16V9m0 4c1-5 11-6 11 1v7',
@@ -88,7 +100,7 @@ async function embedFont(weight, characters) {
   return fontSubsets.get(key);
 }
 
-export function card(width, height, theme, title, duration) {
+export function card(width, height, theme, title, duration, sky) {
   const { card: background, border, text: foreground, secondary, squares } = theme;
   const [, , , , accent] = squares;
   const characters = new Map();
@@ -100,37 +112,41 @@ export function card(width, height, theme, title, duration) {
     return `<text x="${number(x)}" y="${number(y)}" font-size="${number(size)}" fill="${color}" font-weight="${weight}" text-anchor="${anchor}">${escape(value)}</text>`;
   }
 
-  function heading(label) {
-    return square(34, 28, 9, squares[2]) + square(46, 28, 9, squares[3]) +
-      square(34, 40, 9, squares[1]) + square(46, 40, 9, accent) +
-      text(label, 69, 50, { size: 30, weight: 700 });
+  function heading(label, maxWidth = width - 103) {
+    return thread([[33, 47], [43, 37], [54, 41]], accent) +
+      star(33, 47, 1.4, squares[2]) + star(43, 37, 3.1, accent, true) + star(54, 41, 1.6, foreground) +
+      text(label, 69, 50, { size: fit(label, 30, maxWidth), weight: 700 });
   }
 
   function sample() {
-    return box(width - 168, 25, 134, 29, squares[0], 5) +
+    return box(width - 168, 25, 134, 29, background, 14, ` fill-opacity=".71" stroke="${border}" stroke-opacity=".23"`) +
       text('Sample data', width - 101, 45, { size: 15, color: secondary, anchor: 'middle' });
   }
 
-  async function finish(body, defs = '') {
-    const fonts = await Promise.all([...characters].map(([weight, letters]) => embedFont(weight, letters)));
+  async function finish(body, defs = '', css = '') {
+    const [fonts, field] = await Promise.all([
+      Promise.all([...characters].map(([weight, letters]) => embedFont(weight, letters))),
+      sky(width, height),
+    ]);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="title">
 <title id="title">${escape(title)}</title>
 <style>
 ${fonts.join('\n')}
 text{font-family:JetBrains,monospace;font-variant-ligatures:none}
-.pop,.flip,.drop,.grow,.reveal,.sweep,.prelude{animation-duration:${duration}s;animation-delay:var(--delay,0s);animation-iteration-count:infinite;animation-fill-mode:backwards;transform-box:fill-box;transform-origin:center}
-.pop{animation-name:pop}.flip{animation-name:flip}.drop{animation-name:drop}.grow{animation-name:grow;transform-origin:top}.reveal{animation-name:reveal}.sweep{animation-name:sweep;opacity:0}
-.prelude{animation-name:prelude;opacity:0}
-@keyframes pop{0%{opacity:0;transform:scale(.35)}8%,87%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(.35)}}
-@keyframes flip{0%{opacity:0;transform:scaleY(.08)}9%,87%{opacity:1;transform:scaleY(1)}94%,100%{opacity:0;transform:scaleY(.08)}}
-@keyframes drop{0%{opacity:0;transform:translateY(-21px)}7%,87%{opacity:1;transform:translateY(0)}94%,100%{opacity:0;transform:translateY(-8px)}}
-@keyframes grow{0%{opacity:0;transform:scaleY(0)}8%,87%{opacity:1;transform:scaleY(1)}94%,100%{opacity:0;transform:scaleY(0)}}
-@keyframes reveal{0%{opacity:0}8%,87%{opacity:1}94%,100%{opacity:0}}
-@keyframes sweep{0%,18%{opacity:0;transform:translateX(0)}21%{opacity:.55}33%{opacity:.55}37%,100%{opacity:0;transform:translateX(940px)}}
-@keyframes prelude{0%,3%,100%{opacity:1}13%,90%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.pop,.flip,.drop,.grow,.reveal,.sweep,.prelude{animation:none}}
+.pop,.drop,.reveal,.trace{animation-duration:${duration}s;animation-delay:var(--delay,0s);animation-iteration-count:infinite;animation-fill-mode:backwards;transform-box:fill-box;transform-origin:center}
+.pop{animation-name:light-up}.drop{animation-name:settle}.reveal{animation-name:appear}.trace{animation-name:draw-thread}
+@keyframes light-up{0%{opacity:0;transform:scale(.78)}14%,89%{opacity:1;transform:scale(1)}98%,100%{opacity:0;transform:scale(.78)}}
+@keyframes settle{0%{opacity:0;transform:translateY(-9px)}14%,89%{opacity:1;transform:translateY(0)}98%,100%{opacity:0;transform:translateY(-3px)}}
+@keyframes appear{0%{opacity:0}15%,89%{opacity:1}98%,100%{opacity:0}}
+@keyframes draw-thread{0%{stroke-dashoffset:1;opacity:0}6%{opacity:1}18%,89%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+${field.css}
+${css}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-${defs ? `<defs>${defs}</defs>\n` : ''}${box(1, 1, width - 2, height - 2, background, 18, ` stroke="${border}" stroke-width="2"`)}
+<defs><clipPath id="sky-window">${box(1, 1, width - 2, height - 2, '#fff', 17)}</clipPath>${defs}</defs>
+${box(1, 1, width - 2, height - 2, background, 17)}
+<g clip-path="url(#sky-window)" aria-hidden="true">${field.markup}</g>
+${box(1, 1, width - 2, height - 2, 'none', 17, ` stroke="${border}" stroke-opacity="${theme.borderOpacity}" stroke-width="1.35"`)}
 ${body}
 </svg>\n`;
   }

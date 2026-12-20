@@ -4,10 +4,10 @@
   "role": "Full Stack & AI Developer",
   "location": "Vietnam",
   "branch": "main",
+  "galaxy": "galaxy-reference.png",
   "avatar": {
     "file": "avatar.jpg",
-    "crop": { "left": 151, "top": 49, "width": 166, "height": 166 },
-    "silhouette": [[191, 111], [199, 91], [209, 77], [220, 71], [234, 70], [247, 73], [259, 82], [267, 95], [270, 110], [269, 123], [267, 135], [263, 140], [254, 150], [251, 158], [261, 163], [278, 168], [296, 175], [308, 187], [317, 202], [317, 215], [151, 215], [151, 199], [161, 184], [176, 174], [192, 169], [210, 161], [216, 159], [217, 152], [206, 142], [201, 130], [197, 126], [196, 117]]
+    "crop": { "left": 151, "top": 49, "width": 166, "height": 166 }
   },
   "about": [
     { "message": "feat: building STYLIO, an AI-powered virtual try-on platform", "date": null },
@@ -70,13 +70,11 @@
     { "name": "Email", "icon": "Email", "url": null }
   ],
   "colors": {
-    "light": {
-      "card": "#FBF3EC", "border": "#EAD3CC", "text": "#1E0B0C", "secondary": "#7A5E5A",
-      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
-    },
-    "dark": {
-      "card": "#140A0B", "border": "#2E1A1C", "text": "#FBF3EC", "secondary": "#A98F8B",
-      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
-    }
+    "deepSpace": "#03031B",
+    "midnightBlue": "#0B0B45",
+    "indigo": "#301B80",
+    "nebulaPurple": "#7734C9",
+    "starlightViolet": "#D386FF",
+    "starWhite": "#FFFFFF"
   }
 }
