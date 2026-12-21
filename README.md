@@ -17,7 +17,7 @@
 </p>
 
 <p align="left">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contribution calendar. 410 total contributions. Current streak 1 day. Longest streak 31 days."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contribution calendar. 416 total contributions. Current streak 2 days. Longest streak 31 days."></picture>
 </p>
 
 <p align="left">
